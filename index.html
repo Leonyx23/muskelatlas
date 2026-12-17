@@ -1877,7 +1877,7 @@ function grpRow(m, look){ const gs=SET===SETS.muscles?(MUS_GRP_OF[m.lat]||[]):[]
 const LOOK_ORDER=['u','a','f','i','g','w'];
 function sheetFields(look){ const e=Object.entries(FIELDS); if(SET!==SETS.muscles) return e; const o=k=>{ const i=LOOK_ORDER.indexOf(k); return i<0?99:i; }; return e.slice().sort((x,y)=>o(x[0])-o(y[0])); }
 function covKeys(){ const k=sheetFields(true).map(([f,v])=>[f,v]); if(SET===SETS.muscles||SET===SETS.organs) k.push(['lb','Leitungsbahnen']); if(SET===SETS.muscles) k.push(['grp','Muskelgruppe']); return k; }
-function covGet(){ const c=store.cov&&store.cov[store.subject]; return Array.isArray(c)?c:[]; } /* standardmäßig nichts verdeckt; Verdecken nur auf Wunsch */
+function covGet(){ const c=store.cov&&store.cov[store.subject]; return Array.isArray(c)?c:covKeys().map(x=>x[0]); }
 function covSet(a){ store.cov=Object.assign({},store.cov||{},{[store.subject]:a}); save(); }
 { const c=store.cov&&store.cov.organs; if(Array.isArray(c)&&!store.covMk){ if(['l','b','m','i','v','w','f','k'].every(k=>c.includes(k))) ['z','y','c'].forEach(k=>{ if(!c.includes(k)) c.push(k); }); store.covMk=1; save(); } }
 /* Nachschlagen öffnen: Suche q, dann Steckbrief lat öffnen (oder alle Treffer bei lat==='*'); fehlt er wegen der Regionswahl, im Fenster zeigen */
@@ -1982,7 +1982,7 @@ const CHANGES=[
     '2D-Skelett: Handwurzel, Fußwurzel sowie die Enden von Elle und Speiche haben echte Knochenformen statt Kreisen und Rechtecken (z. B. Kahnbein, Kopfbein mit Hakenbein, Fersenbein mit Sustentaculum tali, Würfelbein mit Peroneusrinne, Griffelfortsätze).',
     'In der Seitenansicht ist das Wadenbein jetzt hinten am Schienbein zu sehen, vorher war es verdeckt. „Os ilium“ zeigt auf den Beckenkamm statt auf den Unterarm, die Linien zu Elle/Speiche und Schienbein/Wadenbein kreuzen sich nicht mehr.',
     'Hand- und Fußmuskelbilder zeigen immer die ganze Hand bzw. den ganzen Fuß in gleicher Größe, nichts ist mehr abgeschnitten.',
-    'Nichts ist mehr von Anfang an verdeckt: Muskelkarten und Organseiten zeigen alle Felder sofort. Wer sich abfragen will, kann über „Verdecken“ weiter einzelne Felder ausblenden; Felder mit nur einem Eintrag werden dabei nie verdeckt.',
+    'Organseiten: Steht in einem Reiter nur ein einziges Feld, ist es gleich offen statt verdeckt – Aufdecken lohnt sich dort nicht. Bei mehreren Feldern bleibt das Aufdecken wie bisher.',
     'Schädel in den Muskelbildern von Kopf und Hals überarbeitet: Zahnreihen, dunkle Augenhöhle, Nasenbein und Nasenöffnung statt eines Ovals, Jochbein mit durchgehendem Jochbogen bis zum Ohr, Unterkiefer mit Kinn, Gelenkfortsatz und flacher Incisura mandibulae.'],
   demos:[['Niere: Funktion',()=>demoOrganLook('Ren','f')],['Hirnstamm: Lage',()=>demoOrganLook('Truncus encephali','l')],['Skelett: Fuß',()=>openAtlas('fuss')],['Skelett: Hand',()=>openAtlas('hand')]]},
  {id:'2026-12-08-ohnepasswort', date:'8. Dezember 2026', title:'Ohne Passwort', items:[
@@ -8735,8 +8735,6 @@ function opgBlock(m,k,cov,open){
       +(more.length?`<div class="omore"><p class="omh">Mehr dazu</p><ul>${more.map(t=>`<li>${fmt(t)}</li>`).join('')}</ul></div>`:'')
       +(lg.length?(parts.length?'<p class="omh olbeg">Ausführlich</p>':'')+opgLong(lg,'',seen):''); }
   const cls=k==='i'?' dn':k==='v'||k==='vz'?' da':k==='w'?' dv':k==='lb'?' dp':'', ck=k==='vz'?'v':k;
-  /* nur ein Eintrag (ein Satz bzw. eine Leitungsbahn): nichts zum Aufdecken, also nie verdecken */
-  if(/^<p class="ocore1">[\s\S]*<\/p>$/.test(body) || (k==='lb' && (body.match(/class="[^"]*plink"/g)||[]).length===1)) cov=[];
   return `<section class="ofld${open.has(k)?' on':''}${k==='vz'||((ORG_L[m.lat]||{})[k]&&k!=='v')?' olg':''}" data-f="${k}"${cov.includes(ck)?' data-cov="1"':''}><h3 class="oh${cls}">${k==='lb'?'Zugehörige Leitungsbahnen':k==='vz'?'Versorgung im Zusammenhang':FIELDS[k]}</h3><button type="button" class="opill" data-reveal="${k}">Antippen zum Aufdecken</button><div class="obody">${body}</div><button type="button" class="covhide ohide" data-ohide="${k}" title="Wieder verdecken">Ausblenden</button></section>`;
 }
 function orgRow(m,bad,f){ return `<button type="button" class="orow" data-opg="${m.id}">${f?`<span class="thumb">${f.svg}</span>`:''}<span class="sl"><span class="lat">${esc(m.lat)} ${bad?'<span class="stat">üben</span>':''}</span><span class="de">${esc(m.de)}</span></span><span class="ochev" aria-hidden="true">›</span></button>`; }
@@ -8762,7 +8760,9 @@ function opage(id, ctx){
   <nav class="onext" aria-label="Weitere Organe">${prev?`<button class="secondary" type="button" data-onav="${prev.id}"><small>Vorheriges Organ</small><span>‹ ${esc(prev.de)}</span></button>`:'<span></span>'}${next?`<button class="secondary" type="button" data-onav="${next.id}"><small>Nächstes Organ</small><span>${esc(next.de)} ›</span></button>`:'<span></span>'}</nav>
   <p style="margin:0">${imgLink(m)}</p>`;
   const box=document.getElementById('opg'), top=document.getElementById('otop');
-  const draw=()=>{ const cov=covGet(), open=OPG.open[OPG.tab]||(OPG.open[OPG.tab]=new Set()), i=tabs.findIndex(x=>x[0]===OPG.tab), [, n, ks]=tabs[i], nt=tabs[i+1];
+  const draw=()=>{ let cov=covGet(); const open=OPG.open[OPG.tab]||(OPG.open[OPG.tab]=new Set()), i=tabs.findIndex(x=>x[0]===OPG.tab), [, n, ks]=tabs[i], nt=tabs[i+1];
+    /* nur ein Feld im Reiter wäre verdeckt: Aufdecken lohnt nicht, Feld gleich zeigen */
+    if(ks.filter(k=>cov.includes(k==='vz'?'v':k)&&opgHas(m,k)).length<=1) cov=[];
     const anyCov=ks.some(k=>cov.includes(k)&&opgHas(m,k)&&!open.has(k));
     box.innerHTML=`${anyCov?'<div class="otools"><button class="link" type="button" data-oall="1">Alle aufdecken</button></div>':''}${ks.map(k=>opgBlock(m,k,cov,open)).join('')}`
       +(nt?`<button class="secondary onxt" type="button" data-otab="${nt[0]}">Weiter: ${nt[1]} →</button>`:next?`<button class="secondary onxt" type="button" data-onav="${next.id}">Nächstes Organ: ${esc(next.de)} →</button>`:'');

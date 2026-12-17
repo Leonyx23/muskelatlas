@@ -1,11 +1,13 @@
-// Aufdecken: standardmäßig nichts verdeckt; auch bei „Alle verdecken“ bleiben Felder mit nur einem Eintrag offen. Aufruf: node tests/cover-check.js
+// Aufdecken auf Organseiten: steht in einem Reiter nur ein Feld, ist es offen; bei mehreren Feldern bleibt es verdeckt. Aufruf: node tests/cover-check.js
 const {chromium}=require('playwright'); const assert=require('assert');
 (async()=>{ const b=await chromium.launch(); const p=await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  await p.goto('file://'+__dirname+'/../index.html'); await p.waitForTimeout(2000);
- await p.evaluate(()=>{ delete store.cov; demoOrganLook('Ren','l'); }); await p.waitForTimeout(200);
- assert.strictEqual(await p.locator('.ofld[data-cov]').count(),0,'standardmäßig nichts verdeckt');
- await p.evaluate(()=>{ store.cov={...(store.cov||{}),organs:covKeys().map(x=>x[0])}; demoOrganLook('Ren','l'); }); await p.waitForTimeout(200);
- const r=await p.evaluate(()=>[...document.querySelectorAll('.ofld')].map(s=>({cov:s.hasAttribute('data-cov'),single:!!s.querySelector('.obody > p.ocore1:only-child')||s.querySelectorAll('.obody .plink').length===1})));
- assert.ok(r.some(x=>x.cov),'mehrteilige Felder lassen sich verdecken');
- assert.ok(r.every(x=>!(x.single&&x.cov)),'einteilige Felder nie verdeckt: '+JSON.stringify(r));
- assert.deepStrictEqual(errs,[]); console.log('OK'); await b.close(); })().catch(e=>{console.error('FAIL',e.message);process.exit(1);});
+ const r=await p.evaluate(()=>{ delete store.cov; const out={single:0,multi:0,bad:[]};
+   for(const o of Object.keys(ORGAN_MAP)) for(const t of ['l','b','v','f','m','k']){ demoOrganLook(o,t); if(OPG.tab!==t) continue;
+     const secs=[...document.querySelectorAll('#opg .ofld')], cov=secs.filter(s=>s.hasAttribute('data-cov')).length;
+     if(secs.length===1){ out.single++; if(cov) out.bad.push(o+'/'+t+' einzeln verdeckt'); }
+     if(secs.length>1){ out.multi++; if(!cov) out.bad.push(o+'/'+t+' mehrere, nichts verdeckt'); } }
+   return out; });
+ console.log(JSON.stringify({single:r.single,multi:r.multi}));
+ assert.ok(r.single>0 && r.multi>0,'beide Fälle kommen vor');
+ assert.deepStrictEqual(r.bad,[]); assert.deepStrictEqual(errs,[]); console.log('OK'); await b.close(); })().catch(e=>{console.error('FAIL',e.message);process.exit(1);});
