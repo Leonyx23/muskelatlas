@@ -1973,6 +1973,11 @@ function home(){
 
 /* ---------- Neue Änderungen ---------- */
 const CHANGES=[
+ {id:'2026-12-17-ablaeufe', date:'17. Dezember 2026', title:'Abläufe zum Abspielen', items:[
+    'Jedes Ablaufschema in den Organen (z. B. RAAS, Erregungsleitung, Sehbahn) hat jetzt den Knopf „Ablauf abspielen“: Die Schritte leuchten nacheinander auf, über den Pfeil wandert ein Punkt zum nächsten Schritt. Kreisläufe beginnen am Ende von vorn.',
+    'Während der Wiedergabe springt ein angetippter Schritt sofort dorthin. Ist am Gerät „Bewegung reduzieren“ eingestellt, leuchten die Schritte nur auf.',
+    'Korrigiert: Im Lagebild liegt der Hirnstamm jetzt vor dem Kleinhirn und geht ins Rückenmark über. Kehlkopf, Schilddrüse und Nebenschilddrüsen zeigen einen größeren Ausschnitt mit Unterkiefer und Zungenbein.'],
+  demos:[['Niere: Funktion',()=>demoOrganLook('Ren','f')],['Hirnstamm: Lage',()=>demoOrganLook('Truncus encephali','l')]]},
  {id:'2026-12-08-ohnepasswort', date:'8. Dezember 2026', title:'Ohne Passwort', items:[
    'Die Web-App öffnet sich jetzt direkt, ohne Passwort. Eine gespeicherte Anmeldung wird beim ersten Öffnen gelöscht.']},
  {id:'2026-12-07-examen', date:'7. Dezember 2026', title:'Wiederholungsplan und Präparieren in 3D', items:[
