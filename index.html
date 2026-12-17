@@ -1976,7 +1976,8 @@ const CHANGES=[
  {id:'2026-12-17-ablaeufe', date:'17. Dezember 2026', title:'Abläufe zum Abspielen', items:[
     'Jedes Ablaufschema in den Organen (z. B. RAAS, Erregungsleitung, Sehbahn) hat jetzt den Knopf „Ablauf abspielen“: Die Schritte leuchten nacheinander auf, über den Pfeil wandert ein Punkt zum nächsten Schritt. Kreisläufe beginnen am Ende von vorn.',
     'Während der Wiedergabe springt ein angetippter Schritt sofort dorthin. Ist am Gerät „Bewegung reduzieren“ eingestellt, leuchten die Schritte nur auf.',
-    'Korrigiert: Im Lagebild liegt der Hirnstamm jetzt vor dem Kleinhirn und geht ins Rückenmark über. Kehlkopf, Schilddrüse und Nebenschilddrüsen zeigen einen größeren Ausschnitt mit Unterkiefer und Zungenbein.'],
+    'Korrigiert: Im Lagebild liegt der Hirnstamm jetzt vor dem Kleinhirn und geht ins Rückenmark über. Kehlkopf, Schilddrüse und Nebenschilddrüsen zeigen einen größeren Ausschnitt mit Unterkiefer und Zungenbein.',
+    'Korrigiert: M. extensor digitorum brevis und M. extensor hallucis brevis liegen auf dem Fußrücken und werden jetzt in der Ansicht von dorsal gezeigt statt auf der Fußsohle.'],
   demos:[['Niere: Funktion',()=>demoOrganLook('Ren','f')],['Hirnstamm: Lage',()=>demoOrganLook('Truncus encephali','l')]]},
  {id:'2026-12-08-ohnepasswort', date:'8. Dezember 2026', title:'Ohne Passwort', items:[
    'Die Web-App öffnet sich jetzt direkt, ohne Passwort. Eine gespeicherte Anmeldung wird beim ersten Öffnen gelöscht.']},
@@ -3022,6 +3023,7 @@ function headSpine(t){
       [y1,(y1+y2)/2,y2].forEach(y=>out.push({p:[x,y],pref,lab})); }
   }); return out;
 }
+const FOOT_DORSAL=new Set(['M. extensor digitorum brevis','M. extensor hallucis brevis']);
 const SCENES = {
   body:{ pts:(txt,r)=>landmarkPts(txt,r) },
   head:{ draw:HEAD_DRAW, full:[30,20,300,440], pts:(txt,r)=>scenePts(LMH,txt,r).concat(headSpine(txt.toLowerCase())), label:'Kopf und Hals von lateral' },
@@ -4562,9 +4564,13 @@ function skelFor(m){
     return `<path class="lead lead${g.kind}" d="M${sx.toFixed(1)},${sy.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)}" stroke-width="${(fs*0.09).toFixed(2)}" marker-end="url(#${mid})"/>`; }).join('');
   const labels = groups.map(g=>`<text class="lbl lbl${g.kind}" x="${g.lx.toFixed(1)}" y="${g.ly.toFixed(1)}" font-size="${fs.toFixed(1)}" stroke-width="${(fs*0.28).toFixed(2)}" text-anchor="${g.side>0?'start':'end'}"><tspan class="${g.kind==='U'?'lu':'la'}">${g.kind}:</tspan> ${esc(g.lab)}</text>`).join('');
   const marker=`<defs><marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" class="ahd"/></marker></defs>`;
-  const note = cu&&cu.note ? cu.note : sc==='body' ? (v==='a'?'Ansicht von vorn':'Ansicht von hinten') : SCENES[sc].label;
+  /* Fußrückenmuskeln: Fußzeichnung gespiegelt = Ansicht von dorsal (Großzehe links); Schrift bleibt lesbar */
+  const flip = sc==='foot' && FOOT_DORSAL.has(m.lat);
+  const note = cu&&cu.note ? cu.note : sc==='body' ? (v==='a'?'Ansicht von vorn':'Ansicht von hinten') : flip ? 'Rechter Fuß von dorsal' : SCENES[sc].label;
   const noarm = false;
-  const svg=`<svg class="figure skel${noarm?' noarm':''}" viewBox="${vb}" role="img" aria-label="${esc(m.lat)}: Ursprung und Ansatz, ${note}">${marker}<rect x="-400" y="-400" width="1200" height="1500" class="skbg"/>${soft.under}${base}${soft.over}${nbArt}${band}${leaders}${dots}${labels}</svg>`;
+  const art2 = `${soft.under}${base}${soft.over}${nbArt}${band}${leaders}${dots}`;
+  const labs = flip ? labels.replace(/x="(-?[\d.]+)"([^>]*)text-anchor="(start|end)"/g,(q,x,mid,an)=>`x="${(2*cx-x).toFixed(1)}"${mid}text-anchor="${an==='start'?'end':'start'}"`) : labels;
+  const svg=`<svg class="figure skel${noarm?' noarm':''}" viewBox="${vb}" role="img" aria-label="${esc(m.lat)}: Ursprung und Ansatz, ${note}">${marker}<rect x="-400" y="-400" width="1200" height="1500" class="skbg"/>${flip?`<g class="flipd" transform="matrix(-1 0 0 1 ${(2*cx).toFixed(1)} 0)">${art2}</g>`:art2}${labs}</svg>`;
   return {svg, note: note+(bilat?', beidseits':''), sc, v};
 }
 
