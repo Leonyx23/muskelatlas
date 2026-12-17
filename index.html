@@ -4528,6 +4528,7 @@ function skelFor(m){
   const groups=[];
   [['U',U],['A',A]].forEach(([kind,arr])=>arr.forEach(x=>{ const lab=x.lab||''; let g=groups.find(g=>g.kind===kind&&g.lab===lab); if(!g){ g={kind,lab,pts:[]}; groups.push(g);} g.pts.push(x.p); }));
   const maxLen=Math.max(4,...groups.map(g=>g.lab.length+3)); fs=Math.max(3.2, Math.min(fs, span*1.15/(maxLen*0.5)));
+  if(sc==='hand'||sc==='foot') fs=Math.min(fs,6.5); /* ganze Hand/ganzer Fuß im Bild: Schrift passend zur festen Bildgröße */
   r=Math.max(1.2, fs*0.32); sw=Math.max(1.5, fs*0.5);
   const C=[xs.reduce((a,b)=>a+b,0)/xs.length, ys.reduce((a,b)=>a+b,0)/ys.length];
   groups.forEach(g=>{ const mx=g.pts.reduce((a,p)=>a+p[0],0)/g.pts.length, my=g.pts.reduce((a,p)=>a+p[1],0)/g.pts.length;
@@ -4548,8 +4549,10 @@ function skelFor(m){
   if(narrowFig){ const px=Math.max(fs*1.5,(y1-y0)*0.1); bx0-=px; bx1+=px; }
   if(cuW&&cuW.full){ bx0=Math.min(bx0,cuW.full[0]); by0=Math.min(by0,cuW.full[1]); bx1=Math.max(bx1,cuW.full[0]+cuW.full[2]); by1=Math.max(by1,cuW.full[1]+cuW.full[3]); }
   groups.forEach(g=>{ if(g.side>0) bx1=Math.max(bx1,g.lx+txtW(g)); else bx0=Math.min(bx0,g.lx-txtW(g)); by0=Math.min(by0,g.ly-fs); by1=Math.max(by1,g.ly+fs*0.5); });
+  if(sc==='hand'||sc==='foot'){ const F=SCENES[sc].full; bx0=Math.min(bx0,F[0]); bx1=Math.max(bx1,F[0]+F[2]); by0=Math.min(by0,F[1]); by1=Math.max(by1,F[1]+F[3]); } /* ganze Hand bzw. ganzer Fuß im Bild, nichts abgeschnitten */
   let w=bx1-bx0+fs*2, hh=by1-by0+fs*3; const minW=sc==='body'?90:70; w=Math.max(w,minW); hh=Math.max(hh, w*0.75); if(hh>w*1.5) w=hh/1.5;
-  const cx=(bx0+bx1)/2, cy=(by0+by1)/2; const vb=[cx-w/2, cy-hh/2, w, hh].map(n=>n.toFixed(1)).join(' ');
+  const cx=(bx0+bx1)/2, cy=(by0+by1)/2, flip=sc==='foot'&&FOOT_DORSAL.has(m.lat), FX=200; /* flip: an der Fußmitte x=100 gespiegelt */
+  const vb=[flip?FX-cx-w/2:cx-w/2, cy-hh/2, w, hh].map(n=>n.toFixed(1)).join(' ');
   const mid='ah'+(++skelFor.n); const soft=softFor(m, sc);
   const sArt=shapeArt(m,fs,U.map(x=>x.p),A.map(x=>x.p)); const art=(sArt||cu)?null:muscleArt(U.map(x=>x.p), A.map(x=>x.p), fs, tendonFr(m));
   const nbArt=sc==='body'?'':neighbors2D(m, sc, v, fs, [x0,y0,x1,y1]);
@@ -4565,12 +4568,11 @@ function skelFor(m){
   const labels = groups.map(g=>`<text class="lbl lbl${g.kind}" x="${g.lx.toFixed(1)}" y="${g.ly.toFixed(1)}" font-size="${fs.toFixed(1)}" stroke-width="${(fs*0.28).toFixed(2)}" text-anchor="${g.side>0?'start':'end'}"><tspan class="${g.kind==='U'?'lu':'la'}">${g.kind}:</tspan> ${esc(g.lab)}</text>`).join('');
   const marker=`<defs><marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" class="ahd"/></marker></defs>`;
   /* Fußrückenmuskeln: Fußzeichnung gespiegelt = Ansicht von dorsal (Großzehe links); Schrift bleibt lesbar */
-  const flip = sc==='foot' && FOOT_DORSAL.has(m.lat);
   const note = cu&&cu.note ? cu.note : sc==='body' ? (v==='a'?'Ansicht von vorn':'Ansicht von hinten') : flip ? 'Rechter Fuß von dorsal' : SCENES[sc].label;
   const noarm = false;
   const art2 = `${soft.under}${base}${soft.over}${nbArt}${band}${leaders}${dots}`;
-  const labs = flip ? labels.replace(/x="(-?[\d.]+)"([^>]*)text-anchor="(start|end)"/g,(q,x,mid,an)=>`x="${(2*cx-x).toFixed(1)}"${mid}text-anchor="${an==='start'?'end':'start'}"`) : labels;
-  const svg=`<svg class="figure skel${noarm?' noarm':''}" viewBox="${vb}" role="img" aria-label="${esc(m.lat)}: Ursprung und Ansatz, ${note}">${marker}<rect x="-400" y="-400" width="1200" height="1500" class="skbg"/>${flip?`<g class="flipd" transform="matrix(-1 0 0 1 ${(2*cx).toFixed(1)} 0)">${art2}</g>`:art2}${labs}</svg>`;
+  const labs = flip ? labels.replace(/x="(-?[\d.]+)"([^>]*)text-anchor="(start|end)"/g,(q,x,mid,an)=>`x="${(FX-x).toFixed(1)}"${mid}text-anchor="${an==='start'?'end':'start'}"`) : labels;
+  const svg=`<svg class="figure skel${noarm?' noarm':''}" viewBox="${vb}" role="img" aria-label="${esc(m.lat)}: Ursprung und Ansatz, ${note}">${marker}<rect x="-400" y="-400" width="1200" height="1500" class="skbg"/>${flip?`<g class="flipd" transform="matrix(-1 0 0 1 ${FX} 0)">${art2}</g>`:art2}${labs}</svg>`;
   return {svg, note: note+(bilat?', beidseits':''), sc, v};
 }
 
