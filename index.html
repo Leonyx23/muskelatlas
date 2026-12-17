@@ -243,6 +243,7 @@ svg.figure .tb2{fill:none;stroke:var(--bone-hi);stroke-linecap:round;opacity:.9}
 svg.figure .cartl{fill:none;stroke:var(--joint);stroke-linecap:round;opacity:.9}
 svg.figure .cartf{fill:var(--joint);opacity:.75;stroke:var(--bone-line);stroke-width:.4}
 svg.figure .tooth{fill:#FBF8F0;stroke:var(--bone-line);stroke-width:.3}
+.figure .hcav{fill:#8A7A63;stroke:var(--bone-line);stroke-width:.6}
 .figure .rib{fill:none;stroke:var(--bone-lo);stroke-width:2.2;opacity:.8;stroke-linecap:round}
 
 .rgroup{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px}
@@ -1980,7 +1981,8 @@ const CHANGES=[
     'Korrigiert: M. extensor digitorum brevis und M. extensor hallucis brevis liegen auf dem Fußrücken und werden jetzt in der Ansicht von dorsal gezeigt statt auf der Fußsohle.',
     '2D-Skelett: Handwurzel, Fußwurzel sowie die Enden von Elle und Speiche haben echte Knochenformen statt Kreisen und Rechtecken (z. B. Kahnbein, Kopfbein mit Hakenbein, Fersenbein mit Sustentaculum tali, Würfelbein mit Peroneusrinne, Griffelfortsätze).',
     'In der Seitenansicht ist das Wadenbein jetzt hinten am Schienbein zu sehen, vorher war es verdeckt. „Os ilium“ zeigt auf den Beckenkamm statt auf den Unterarm, die Linien zu Elle/Speiche und Schienbein/Wadenbein kreuzen sich nicht mehr.',
-    'Hand- und Fußmuskelbilder zeigen immer die ganze Hand bzw. den ganzen Fuß in gleicher Größe, nichts ist mehr abgeschnitten.'],
+    'Hand- und Fußmuskelbilder zeigen immer die ganze Hand bzw. den ganzen Fuß in gleicher Größe, nichts ist mehr abgeschnitten.',
+    'Schädel in den Muskelbildern von Kopf und Hals überarbeitet: Zahnreihen, dunkle Augenhöhle, Nasenbein und Nasenöffnung statt eines Ovals, Jochbein mit durchgehendem Jochbogen bis zum Ohr, Unterkiefer mit Kinn, Gelenkfortsatz und flacher Incisura mandibulae.'],
   demos:[['Niere: Funktion',()=>demoOrganLook('Ren','f')],['Hirnstamm: Lage',()=>demoOrganLook('Truncus encephali','l')],['Skelett: Fuß',()=>openAtlas('fuss')],['Skelett: Hand',()=>openAtlas('hand')]]},
  {id:'2026-12-08-ohnepasswort', date:'8. Dezember 2026', title:'Ohne Passwort', items:[
    'Die Web-App öffnet sich jetzt direkt, ohne Passwort. Eine gespeicherte Anmeldung wird beim ersten Öffnen gelöscht.']},
@@ -2919,15 +2921,14 @@ function hullOf(P){
 const HEAD_DRAW = `
 <path class="sk" d="M95,90 Q140,30 210,38 Q285,50 305,120 Q312,165 290,195 Q275,212 250,212 L235,218 Q230,245 220,248 Q212,240 210,225 L190,215 L160,212 L150,238 L80,240 Q70,230 72,212 L58,200 Q45,190 50,172 L60,158 Q52,140 62,118 Q70,98 95,90 Z"/>
 <path class="l2 dsh" d="M88,108 Q170,40 272,128"/><path class="l2" d="M165,38 Q158,100 168,172"/><path class="l2" d="M266,62 Q254,130 262,205"/>
-<path class="sk sk2" d="M110,170 Q150,160 205,180 L205,192 Q150,176 115,186 Z"/>
-<ellipse class="hole" cx="95" cy="130" rx="25" ry="22"/><circle class="soft" cx="95" cy="130" r="15"/><ellipse class="hole" cx="62" cy="180" rx="8" ry="15"/><circle class="hole" cx="221" cy="196" r="7"/>
+<path class="sk sk2" d="M96,152 Q114,148 128,160 Q150,164 180,172 Q200,176 214,186 L213,194 Q196,188 178,184 Q150,180 128,182 Q112,192 100,190 Q90,176 96,152 Z"/><path class="l2" d="M128,162 Q124,174 128,182"/>
+<ellipse class="hcav" cx="95" cy="130" rx="25" ry="22"/><circle class="soft" cx="95" cy="130" r="15"/><path class="sk sk2" d="M62,156 Q54,168 47,182 L56,184 Q60,170 66,160 Z"/><path class="hcav" d="M60,180 Q52,190 56,201 Q63,206 68,199 Q69,189 63,179 Z"/><circle class="hole" cx="221" cy="196" r="7"/>
 <path class="sk sk2" d="M224,222 Q228,252 238,248 Q244,232 239,218 Z"/><path class="sk sk2" d="M209,222 L219,266 L214,267 L205,224 Z"/>
 ${[0,1,2,3,4,5,6,7,8,9].map(i=>{const y=226+i*22;return `<rect class="sk" x="245" y="${y}" width="26" height="17" rx="3"/><path class="bo" d="M271,${y+8} L300,${y+12}" stroke-width="5"/><path class="bi" d="M271,${y+8} L300,${y+12}" stroke-width="3.4"/>`}).join('')}
 <path class="soft" d="M205,212 L232,212 L232,374 L205,374 Z"/>
 <path class="soft" d="M84,248 Q100,234 150,238 Q182,248 180,292 Q150,284 112,276 Q88,268 84,248 Z"/>
-<path class="l2" d="M70,238 L158,236"/><path class="soft-line" d="M158,236 Q182,240 190,262"/>
-<path class="sk" d="M80,248 L150,246 L160,215 Q165,198 172,212 L182,238 L192,215 Q198,200 206,208 L202,240 L205,278 Q202,292 185,292 L95,288 Q76,285 72,272 Q70,256 80,248 Z"/>
-<path class="l2" d="M76,240 L150,240"/>
+<path class="soft-line" d="M158,236 Q182,240 190,262"/>
+<path class="sk" d="M76,248 L150,246 Q156,226 161,206 Q165,198 170,204 Q178,220 184,226 Q190,222 194,212 Q196,203 202,201 Q209,201 208,209 L203,222 L203,262 Q205,278 200,288 Q192,294 180,292 L98,289 Q86,288 77,291 Q68,287 70,274 Q70,262 72,256 Q72,250 76,248 Z"/><circle class="hcav" cx="98" cy="272" r="2.2"/>${[0,1,2,3,4,5,6,7,8].map(i=>{const x=79+i*8;return `<rect class="tooth" x="${x}" y="229.5" width="7" height="9.5" rx="2"/><rect class="tooth" x="${x+1}" y="239.5" width="7" height="8" rx="2"/>`}).join('')}
 <rect class="sk" x="165" y="300" width="24" height="8" rx="3"/><path class="bo" d="M189,304 L214,296" stroke-width="4"/><path class="bi" d="M189,304 L214,296" stroke-width="2.4"/>
 <path class="cart" d="M168,316 L200,312 L203,352 L174,354 Z"/><path class="cart" d="M174,357 L203,355 L205,373 L176,373 Z"/>
 <path class="soft" d="M190,338 L200,334 L203,352 L186,348 Z"/>
