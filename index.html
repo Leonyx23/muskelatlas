@@ -1973,12 +1973,15 @@ function home(){
 
 /* ---------- Neue Änderungen ---------- */
 const CHANGES=[
- {id:'2026-12-17-ablaeufe', date:'17. Dezember 2026', title:'Abläufe zum Abspielen', items:[
+ {id:'2026-12-17-ablaeufe', date:'17. Dezember 2026', title:'Abläufe zum Abspielen, 2D-Skelett überarbeitet', items:[
     'Jedes Ablaufschema in den Organen (z. B. RAAS, Erregungsleitung, Sehbahn) hat jetzt den Knopf „Ablauf abspielen“: Die Schritte leuchten nacheinander auf, über den Pfeil wandert ein Punkt zum nächsten Schritt. Kreisläufe beginnen am Ende von vorn.',
     'Während der Wiedergabe springt ein angetippter Schritt sofort dorthin. Ist am Gerät „Bewegung reduzieren“ eingestellt, leuchten die Schritte nur auf.',
     'Korrigiert: Im Lagebild liegt der Hirnstamm jetzt vor dem Kleinhirn und geht ins Rückenmark über. Kehlkopf, Schilddrüse und Nebenschilddrüsen zeigen einen größeren Ausschnitt mit Unterkiefer und Zungenbein.',
-    'Korrigiert: M. extensor digitorum brevis und M. extensor hallucis brevis liegen auf dem Fußrücken und werden jetzt in der Ansicht von dorsal gezeigt statt auf der Fußsohle.'],
-  demos:[['Niere: Funktion',()=>demoOrganLook('Ren','f')],['Hirnstamm: Lage',()=>demoOrganLook('Truncus encephali','l')]]},
+    'Korrigiert: M. extensor digitorum brevis und M. extensor hallucis brevis liegen auf dem Fußrücken und werden jetzt in der Ansicht von dorsal gezeigt statt auf der Fußsohle.',
+    '2D-Skelett: Handwurzel, Fußwurzel sowie die Enden von Elle und Speiche haben echte Knochenformen statt Kreisen und Rechtecken (z. B. Kahnbein, Kopfbein mit Hakenbein, Fersenbein mit Sustentaculum tali, Würfelbein mit Peroneusrinne, Griffelfortsätze).',
+    'In der Seitenansicht ist das Wadenbein jetzt hinten am Schienbein zu sehen, vorher war es verdeckt. „Os ilium“ zeigt auf den Beckenkamm statt auf den Unterarm, die Linien zu Elle/Speiche und Schienbein/Wadenbein kreuzen sich nicht mehr.',
+    'Hand- und Fußmuskelbilder zeigen immer die ganze Hand bzw. den ganzen Fuß in gleicher Größe, nichts ist mehr abgeschnitten.'],
+  demos:[['Niere: Funktion',()=>demoOrganLook('Ren','f')],['Hirnstamm: Lage',()=>demoOrganLook('Truncus encephali','l')],['Skelett: Fuß',()=>openAtlas('fuss')],['Skelett: Hand',()=>openAtlas('hand')]]},
  {id:'2026-12-08-ohnepasswort', date:'8. Dezember 2026', title:'Ohne Passwort', items:[
    'Die Web-App öffnet sich jetzt direkt, ohne Passwort. Eine gespeicherte Anmeldung wird beim ersten Öffnen gelöscht.']},
  {id:'2026-12-07-examen', date:'7. Dezember 2026', title:'Wiederholungsplan und Präparieren in 3D', items:[
@@ -2931,13 +2934,21 @@ ${[0,1,2,3,4,5,6,7,8,9].map(i=>{const y=226+i*22;return `<rect class="sk" x="245
 <rect class="cart" x="178" y="376" width="24" height="70" rx="3"/>${[384,394,404,414,424,434].map(y=>`<path class="l2" d="M178,${y} L202,${y}"/>`).join('')}
 <path class="sk" d="M136,440 L176,437 L179,452 L134,452 Z"/><path class="bo" d="M176,438 Q232,426 312,434" stroke-width="9" fill="none"/><path class="bi" d="M176,438 Q232,426 312,434" stroke-width="7" fill="none"/>
 <path class="rib" d="M262,418 Q232,420 214,440"/>`;
-const HAND_DRAW = (()=>{ let g=`<path class="sk" d="M44,300 L48,250 Q55,236 96,236 Q102,244 100,256 L98,300 Z"/><path class="sk" d="M110,300 L112,252 Q118,240 136,242 Q146,250 142,262 L140,300 Z"/>`;
-  [[65,215,15,11],[92,218,13,11],[118,214,11,10],[52,190,12,11],[75,188,10,11],[96,192,11,14],[120,188,11,13]].forEach(e=>g+=`<ellipse class="sk" cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}"/>`);
+/* Handwurzel von palmar (rechts, Daumen links): Kahnbein, Mondbein, Dreiecksbein; großes und kleines Vieleckbein, Kopfbein, Hakenbein */
+const CARP_D=['M50,210 Q51,200 62,201 Q74,205 80,212 Q84,222 76,227 Q64,229 56,223 Q48,218 50,210 Z','M82,208 Q92,214 104,208 Q108,220 102,228 Q92,233 84,228 Q80,218 82,208 Z','M106,206 Q118,201 128,207 Q131,218 122,224 Q112,227 106,220 Q103,212 106,206 Z',
+  'M40,192 Q41,180 52,178 Q63,180 64,190 Q62,200 54,202 Q44,203 40,192 Z','M66,182 Q75,177 84,182 L85,194 Q75,199 66,195 Z','M86,180 L106,180 Q109,190 105,198 Q104,207 96,208 Q88,207 87,198 Q83,190 86,180 Z','M108,180 L132,182 Q134,193 128,200 Q120,206 110,200 Q106,190 108,180 Z'];
+/* Speiche mit Proc. styloideus radii (radial) und Gelenkfläche, Elle mit Caput und Proc. styloideus ulnae */
+const FOREARM_D=['M50,300 L52,264 Q44,250 42,236 Q46,229 53,233 Q66,236 80,232 Q92,232 100,236 Q104,246 100,258 L98,300 Z','M112,300 L114,260 Q110,248 116,242 Q126,236 134,239 Q139,232 142,228 Q147,233 146,243 Q146,253 140,262 L140,300 Z'];
+const HAND_DRAW = (()=>{ let g=FOREARM_D.map(d=>`<path class="sk" d="${d}"/>`).join('');
+  CARP_D.forEach(d=>g+=`<path class="sk" d="${d}"/>`);
   g+=`<circle class="sk sk2" cx="132" cy="222" r="7"/><circle class="sk sk2" cx="128" cy="199" r="3.5"/>`;
   [[48,178,28,140,9],[72,180,68,100,7],[95,180,96,95,7],[118,180,122,102,6.5],[138,184,148,115,6],[26,134,16,106,7],[14,100,9,82,6],[67,96,64,60,6],[64,55,62,36,5],[62,31,61,17,4.5],[96,90,97,52,6],[97,46,98,24,5],[98,19,98,5,4.5],[123,97,127,62,5.5],[128,56,130,36,4.6],[130,31,131,17,4.2],[149,110,156,82,5],[157,76,160,60,4.2],[160,55,162,42,4]].forEach(a=>g+=BL(...a));
   g+=`<circle class="sk sk2" cx="22" cy="138" r="3"/><circle class="sk sk2" cx="32" cy="140" r="3"/><path class="l2 dsh" d="M50,203 Q95,196 138,206"/>`; return g; })();
-const FOOT_DRAW = (()=>{ let g=`<ellipse class="sk" cx="121" cy="247" rx="11" ry="9"/><ellipse class="sk" cx="100" cy="280" rx="30" ry="32"/><ellipse class="sk" cx="132" cy="226" rx="14" ry="12"/><ellipse class="sk" cx="76" cy="228" rx="16" ry="14"/>`;
-  [[140,196,10,12],[119,194,9,11],[99,197,9,12]].forEach(e=>g+=`<ellipse class="sk" cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}"/>`);
+/* Fußwurzel von plantar (rechts, Großzehe rechts): Fersenbein mit Tuber und Sustentaculum tali, Taluskopf, Kahnbein mit Tuberositas, Würfelbein mit Peroneusrinne, drei Keilbeine */
+const TARS_D=['M74,300 Q71,278 79,258 Q84,246 91,240 L105,242 Q113,248 119,251 Q131,253 133,262 Q131,271 121,273 Q126,290 122,306 Q112,318 98,318 Q80,316 74,300 Z','M112,247 Q113,239 122,238 Q131,240 131,248 Q129,256 121,256 Q113,255 112,247 Z',
+  'M120,232 Q127,216 141,214 Q149,217 147,228 Q141,238 128,238 Q120,238 120,232 Z','M62,230 Q62,216 70,212 L88,214 Q92,224 90,240 L80,244 Q66,243 62,230 Z',
+  'M130,184 L150,184 Q152,200 148,210 L132,210 Q128,196 130,184 Z','M110,185 L128,185 L128,203 L112,205 Z','M90,186 L108,186 L110,206 Q98,210 90,206 Z'];
+const FOOT_DRAW = (()=>{ let g=TARS_D.map(d=>`<path class="sk" d="${d}"/>`).join('')+'<path class="l2" d="M64,236 Q76,232 89,226"/>';
   [[141,182,151,110,11],[119,182,121,100,7],[99,184,98,105,7],[80,194,75,112,6.5],[63,204,50,126,6.5],[152,104,156,76,9],[156,70,158,52,8],[121,95,122,72,5.5],[122,67,123,56,4.6],[123,51,123,43,4.2],[98,100,97,78,5.5],[97,73,96,62,4.6],[96,57,96,49,4.2],[74,107,70,88,5],[70,83,68,73,4.4],[68,68,67,61,4],[49,120,43,104,5],[42,99,40,91,4.2],[40,86,39,80,3.8]].forEach(a=>g+=BL(...a));
   g+=`<circle class="sk sk2" cx="60" cy="205" r="5"/><circle class="sk sk2" cx="146" cy="112" r="3.5"/><circle class="sk sk2" cx="157" cy="112" r="3.5"/>
   <path class="soft-line" d="M112,250 Q108,215 108,195 M108,195 L120,150 M108,195 L98,152 M108,195 L80,158 M108,195 L62,165"/><path class="l2 dsh" d="M78,262 Q90,240 92,232"/>`; return g; })();
@@ -4228,12 +4239,12 @@ const SIDE2 = (()=>{
     // Patella
     g+=B([[108.6,426],[111.6,425.6],[114,429],[114.4,435],[113,441],[110.6,443.4],[108.6,440],[108,433]],'br')+H([[110.6,428],[112.6,432]],.6);
     g+=`<path class="cartf" d="M91.6,447.8 Q100,450.4 108.4,447.8 L108.4,449.4 Q100,452 91.6,449.4 Z"/>`;
-    // Fibula (Caput, Collum, Malleolus lateralis) hinter der Tibia
-    g+=band([[95.8,461],[96.6,500],[97.8,550],[98.4,586]],3.6,3.2,'bn',16,-.6,true)+O(95.6,458.4,3.6,3.4,'br')+R([[94.4,456],[95.6,454.6]],.5);
-    g+=B([[96,585],[100.4,584.6],[101.8,590],[100.6,595.6],[97.6,597.4],[95.4,594],[95,589]],'br');
     // Tibia lateral: Condylus lateralis, Tuberositas tibiae, Margo anterior
     g+=B([[91.4,450],[100,448.4],[108.6,450],[110.4,454],[108.6,458],[108.8,462],[110.2,465.6],[109.4,470],[107.4,472],[105.6,490],[105,520],[104.6,550],[105.4,575],[106,584],[105,590],[101.6,593.6],[97.6,592.6],[96.2,588],[96.6,580],[96.8,550],[96.6,520],[96.4,490],[95.6,470],[93,462],[91.6,457],[90.6,453]],'bn');
     g+=H([[108.8,462.6],[109.4,466.4]],.7)+R([[107.8,461.4],[108.6,468.6]],.35)+H([[108.2,472],[106.4,520],[105.6,570]],1)+R([[107.6,473],[106,520],[105.4,568],[106,583]],.45)+O(99.6,454.6,1.6,1.2,'bhl2');
+    // Fibula (Caput, Collum, Malleolus lateralis): liegt lateral, also zum Betrachter hin, am hinteren Rand der Tibia
+    g+=band([[94.6,461],[95,500],[95.8,550],[97,586]],3.4,3,'bn',16,-.6,true)+O(94.8,458.4,3.6,3.4,'br')+R([[93.6,456],[94.8,454.6]],.5);
+    g+=B([[95,585],[99.4,584.6],[100.8,590],[99.6,595.6],[96.6,597.4],[94.4,594],[94,589]],'br');
     // Fuß lateral: Calcaneus (Tuber), Talus (Trochlea), Os naviculare, Os cuboideum, Os cuneiforme laterale, Ossa metatarsi, Phalanges
     g+=B([[84.4,603],[86,598.4],[92.6,598.4],[100,598.6],[106,601.4],[109,604.6],[107.4,609],[103,613],[96,614.4],[89,615.4],[85.6,613],[83.2,608.6]],'br')+H([[87,600.4],[95,600]],.7)+O(102.4,608.4,1.4,1,'bs1')+S([[85.6,611],[89,613.6],[96,613],[95,615],[88.6,615.4],[85.6,613]],'bs1');
     g+=B([[96.4,592.6],[103,590.6],[108.4,593.6],[113,594.6],[115.4,597.6],[113.4,601.6],[107.6,601.4],[101,600.4],[96.6,598.6]],'br')+R([[98,594],[103,592.4],[108,594.4]],.4)+O(103.6,597.4,1.2,.8,'cav');
@@ -8540,8 +8551,8 @@ const ALW=L=>L.map(([t,x,y,g])=>{ const tag=g==='bein'?'L':(g==='arm'&&x<62&&y>1
 let ATLAS_MUS=false;
 function SIDE_LABELS(v){ const L=[['Cranium',90,12,'kopf'],['Mandibula',104,76,'kopf'],['Meatus acusticus externus',81.4,47.6,'kopf'],['Vertebrae cervicales',83.6,92,'rumpf'],['Clavicula',114,114.6,'arm'],
   ['Scapula',70,150,'arm'],['Humerus',99,178,'arm'],['Costae',117,168,'rumpf'],['Sternum',131,150,'rumpf'],['Vertebrae thoracicae',74,180,'rumpf'],['Vertebrae lumbales',83.6,240,'rumpf'],
-  ['Ulna',96.6,280,'arm'],['Radius',106,282,'arm'],['Ossa manus',103.4,368,'arm'],['Os sacrum',78,292,'becken'],['Os ilium (Crista iliaca)',98,256,'becken'],['Os ischii',92,326,'becken'],['Os pubis',118,316,'becken'],
-  ['Femur',101,390,'bein'],['Patella',111.2,434,'bein'],['Tibia',101.6,520,'bein'],['Fibula',97.4,540,'bein'],['Calcaneus',90,608,'bein'],['Ossa metatarsi',122,610,'bein'],['Phalanges pedis',136,615.6,'bein']];
+  ['Ulna',96.6,280,'arm'],['Radius',106,282,'arm'],['Ossa manus',103.4,368,'arm'],['Os sacrum',78,292,'becken'],['Os ilium (Crista iliaca)',86,262,'becken'],['Os ischii',92,326,'becken'],['Os pubis',118,316,'becken'],
+  ['Femur',101,390,'bein'],['Patella',111.2,434,'bein'],['Tibia',101.6,520,'bein'],['Fibula',95.2,540,'bein'],['Calcaneus',90,608,'bein'],['Ossa metatarsi',122,610,'bein'],['Phalanges pedis',136,615.6,'bein']];
   return v==='r' ? L : L.map(([t,x,y,g])=>[t,200-x,y,g]); }
 function allViews(){ const V=[['a',0,'Vorderansicht',100],['p',228,'Rückansicht',328],['r',398,'Seitenansicht rechts',498],['l',558,'Seitenansicht links',658]];
   return V.map(([v,dx,t,cx])=>`<g transform="translate(${dx} 0)">${bodySkel(v)}${ATLAS_MUS?MM.build(v):''}</g><text class="atxt" x="${cx}" y="636" font-size="13" text-anchor="middle" style="font-weight:600">${t}</text>`).join(''); }
@@ -8549,13 +8560,13 @@ const ATLAS = {
  alle:{t:'Übersicht',body:1,vb:[-16,-6,746,652],draw:allViews,fs:9,labels:[]},
  vorn:{t:'Vorn',body:1,vb:[-178,-6,556,632],draw:()=>bodySkel('a')+(ATLAS_MUS?MM.build('a'):''),fs:9,labels:ALW([
   ['Cranium',82,16,'kopf'],['Orbita',88,34,'kopf'],['Maxilla',86,56,'kopf'],['Mandibula',84,70,'kopf'],['Clavicula',72,113,'arm'],['Acromion (Scapula)',57,107,'arm'],
-  ['Humerus',52,180,'arm'],['Radius',40,300,'arm'],['Ulna',56,298,'arm'],['Ossa carpi',44,355,'arm'],['Ossa metacarpi',45,378,'arm'],['Phalanges manus',47,415,'arm'],
-  ['Femur',73,420,'bein'],['Patella',80,481,'bein'],['Tibia',84,545,'bein'],['Fibula',68,545,'bein'],['Ossa tarsi',80,596,'bein'],['Ossa metatarsi',80,608,'bein'],
+  ['Humerus',52,180,'arm'],['Radius',40,318,'arm'],['Ulna',56,274,'arm'],['Ossa carpi',44,355,'arm'],['Ossa metacarpi',45,378,'arm'],['Phalanges manus',47,415,'arm'],
+  ['Femur',73,420,'bein'],['Patella',80,481,'bein'],['Tibia',84,522,'bein'],['Fibula',68,566,'bein'],['Ossa tarsi',80,596,'bein'],['Ossa metatarsi',80,608,'bein'],
   ['Vertebrae cervicales',104,92,'rumpf'],['Manubrium sterni',104,124,'rumpf'],['Corpus sterni',104,170,'rumpf'],['Proc. xiphoideus',101,210,'rumpf'],['Costae',134,166,'rumpf'],['Cartilago costalis',107,152,'rumpf'],
   ['Vertebrae lumbales',106,268,'rumpf'],['Os ilium (Crista iliaca)',132,296,'becken'],['Os sacrum',104,318,'becken'],['Os pubis',114,354,'becken'],['Symphysis pubica',100.5,360,'becken'],['Foramen obturatum',112,364,'becken'],['Os ischii',118,378,'becken']])},
  hinten:{t:'Hinten',body:1,vb:[-178,-6,556,632],draw:()=>bodySkel('p')+(ATLAS_MUS?MM.build('p'):''),fs:9,labels:ALW([
-  ['Os parietale',82,22,'kopf'],['Spina scapulae',72,128,'arm'],['Scapula',74,165,'arm'],['Acromion',56,108,'arm'],['Humerus',52,180,'arm'],['Olecranon',59,249,'arm'],['Radius',40,300,'arm'],['Ulna',56,298,'arm'],
-  ['Femur',73,420,'bein'],['Fibula',68,545,'bein'],['Tibia',84,545,'bein'],['Calcaneus',80,602,'bein'],
+  ['Os parietale',82,22,'kopf'],['Spina scapulae',72,128,'arm'],['Scapula',74,165,'arm'],['Acromion',56,108,'arm'],['Humerus',52,180,'arm'],['Olecranon',59,249,'arm'],['Radius',40,318,'arm'],['Ulna',56,274,'arm'],
+  ['Femur',73,420,'bein'],['Fibula',68,566,'bein'],['Tibia',84,522,'bein'],['Calcaneus',80,602,'bein'],
   ['Os occipitale',104,49,'kopf'],['Vertebrae cervicales',104,92,'rumpf'],['Vertebrae thoracicae',104,170,'rumpf'],['Costae',134,206,'rumpf'],['Vertebrae lumbales',104,268,'rumpf'],
   ['Os ilium',132,300,'becken'],['Os sacrum',106,318,'becken'],['Os coccygis',101,354,'becken'],['Tuber ischiadicum',116,378,'becken']])},
  rechts:{t:'Rechts',body:1,vb:[-146,-6,492,632],draw:()=>bodySkel('r')+(ATLAS_MUS?MM.build('r'):''),fs:9,labels:SIDE_LABELS('r')},
@@ -8578,10 +8589,10 @@ const HAND_GRP=['mc','mc','mc','mc','mc','pp','pd','pp','pm','pd','pp','pm','pd'
 const FOOT_BONES=[[141,182,151,110,11],[119,182,121,100,7],[99,184,98,105,7],[80,194,75,112,6.5],[63,204,50,126,6.5],[152,104,156,76,9],[156,70,158,52,8],[121,95,122,72,5.5],[122,67,123,56,4.6],[123,51,123,43,4.2],[98,100,97,78,5.5],[97,73,96,62,4.6],[96,57,96,49,4.2],[74,107,70,88,5],[70,83,68,73,4.4],[68,68,67,61,4],[49,120,43,104,5],[42,99,40,91,4.2],[40,86,39,80,3.8]];
 function atlasTint(kind){
   if(kind==='hand'){ let g=HAND_BONES.map((a,i)=>`<path class="tint" style="fill:${AG[HAND_GRP[i]][1]}" d="${lbPath(...a,.55,.55)}"/>`).join('');
-    [[65,215,15,11],[92,218,13,11],[118,214,11,10],[52,190,12,11],[75,188,10,11],[96,192,11,14],[120,188,11,13]].forEach(e=>g+=`<ellipse class="tint" style="fill:${AG.cp[1]}" cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}"/>`);
+    CARP_D.forEach(d=>g+=`<path class="tint" style="fill:${AG.cp[1]}" d="${d}"/>`);
     return g+`<circle class="tint" style="fill:${AG.cp[1]}" cx="132" cy="222" r="7"/>`; }
   let g=FOOT_BONES.map((a,i)=>`<path class="tint" style="fill:${AG[i<5?'mt':'ph'][1]}" d="${lbPath(...a,.55,.55)}"/>`).join('');
-  [[100,280,30,32],[121,247,11,9],[132,226,14,12],[76,228,16,14],[140,196,10,12],[119,194,9,11],[99,197,9,12]].forEach(e=>g+=`<ellipse class="tint" style="fill:${AG.tp[1]}" cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}"/>`);
+  TARS_D.forEach(d=>g+=`<path class="tint" style="fill:${AG.tp[1]}" d="${d}"/>`);
   return g;
 }
 /* Knöcherne Merkmale für die Skelett-Übersicht (Koordinaten der neuen Zeichnung) */
